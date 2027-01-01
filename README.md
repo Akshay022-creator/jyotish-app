@@ -33,7 +33,7 @@ app  ->  https://<your-site>.netlify.app/api/ai  ->  Sarvam / Gemini / OpenAI
 1. Create a site on Netlify from this repo (build command: leave empty, publish directory: `public` — the
    `netlify.toml` already says so).
 2. In Site settings -> Environment variables add at least one:
-   - `SARVAM_API_KEY` (from dashboard.sarvam.ai) — text uses `sarvam-105b`, photos use `gemma4`
+   - `SARVAM_API_KEY` (from dashboard.sarvam.ai) — text uses `sarvam-105b-conversations`, photos use `gemma4`
    - `GEMINI_API_KEY` — default model `gemini-3.8-flash`
    - `OPENAI_API_KEY` — default model `gpt-5.4-mini`
    - optional `APP_TOKEN` — a word you make up; the app must send the same value

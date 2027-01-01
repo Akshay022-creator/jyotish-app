@@ -44,7 +44,7 @@ function sarvamProvider() {
     async call({ system, user, image }) {
       const model = image
         ? process.env.SARVAM_VISION_MODEL || 'gemma4'
-        : process.env.SARVAM_MODEL || 'sarvam-105b';
+        : process.env.SARVAM_MODEL || 'sarvam-105b-conversations';
       const content = image
         ? [
             { type: 'text', text: user },
