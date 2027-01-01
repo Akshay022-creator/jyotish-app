@@ -6,7 +6,7 @@ export const APP_VERSION = '1.0.0';
  * offline rule engine only. You can also set this inside the app:
  * Settings -> AI server.
  */
-export const DEFAULT_API_BASE = '';
+export const DEFAULT_API_BASE = 'https://jyotish-ai-uk83.netlify.app/api/ai';
 
 /** Optional shared secret that your proxy checks (env APP_TOKEN on Netlify). */
 export const DEFAULT_APP_TOKEN = '';
