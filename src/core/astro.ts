@@ -400,3 +400,55 @@ export function kundliSummary(k: Kundli): string {
   lines.push('Mahadasha periods: ' + k.mahadashas.map((m) => `${m.lord} ${m.from} to ${m.to}${m.current ? ' (now)' : ''}`).join('; '));
   return lines.join('\n');
 }
+
+// ---------------------------------------------------------------- transits
+
+export type Snapshot = { jd: number; ayanamsa: number; lon: Record<GrahaKey, number> };
+
+/** Sidereal positions of every graha at a moment in time (for transits and panchang). */
+export function snapshotAt(jd: number): Snapshot {
+  const ayan = ayanamsaFor(jd);
+  const trop = tropicalLongitudes(jd);
+  const lon = {} as Record<GrahaKey, number>;
+  (Object.keys(trop) as GrahaKey[]).forEach((k) => {
+    lon[k] = rev(trop[k] - ayan);
+  });
+  return { jd, ayanamsa: ayan, lon };
+}
+
+export function jdFromDate(date: Date): number {
+  // A JS Date is an absolute instant, so its UTC fields are Universal Time.
+  const hours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+  return julianDay(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), hours);
+}
+
+// ---------------------------------------------------------------- antardasha
+
+export type Antardasha = { lord: string; from: string; to: string; current: boolean };
+
+/** The antardashas (sub-periods) inside the mahadasha running right now. */
+export function currentAntardashas(k: Kundli): { maha: string; items: Antardasha[] } {
+  const maha = k.mahadashas.find((m) => m.current) ?? k.mahadashas[0];
+  const mahaLord = maha.lord;
+  const mahaStart = new Date(maha.from + 'T00:00:00Z');
+  const mahaYears = DASHA_YEARS[mahaLord];
+
+  const items: Antardasha[] = [];
+  let cursor = mahaStart;
+  let orderIndex = DASHA_ORDER.indexOf(mahaLord);
+  for (let i = 0; i < 9; i++) {
+    const sub = DASHA_ORDER[orderIndex % 9];
+    const years = (mahaYears * DASHA_YEARS[sub]) / 120;
+    const end = addYears(cursor, years);
+    const now = Date.now();
+    items.push({
+      lord: sub,
+      from: cursor.toISOString().slice(0, 10),
+      to: end.toISOString().slice(0, 10),
+      current: now >= cursor.getTime() && now < end.getTime(),
+    });
+    cursor = end;
+    orderIndex += 1;
+  }
+  return { maha: mahaLord, items };
+}

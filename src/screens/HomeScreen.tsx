@@ -11,7 +11,9 @@ import { colors, radius } from '../theme';
 import { Card, H1, H2, P, Screen } from '../components/ui';
 
 const FEATURES: { route: Route; title: string; blurb: string; glyph: string }[] = [
-  { route: 'kundli', title: 'Kundli', blurb: 'Birth chart: lagna, rashi, nakshatra, dasha', glyph: '\u2609' },
+  { route: 'kundli', title: 'Kundli', blurb: 'Chart, yogas, vargas, dasha, transits', glyph: '\u2609' },
+  { route: 'milan', title: 'Kundli Milan', blurb: 'Ashtakoota matching, 36 points', glyph: '\u2764' },
+  { route: 'panchang', title: 'Panchang', blurb: 'Tithi, nakshatra, transits today', glyph: '\u263D' },
   { route: 'numerology', title: 'Numerology', blurb: 'Mulank, bhagyank, name numbers', glyph: '\u2460' },
   { route: 'palm', title: 'Palm reading', blurb: 'Photograph your palm', glyph: '\u270B' },
   { route: 'face', title: 'Face reading', blurb: 'Photograph your face', glyph: '\u263A' },

@@ -3,6 +3,8 @@ import React, { createContext, useContext } from 'react';
 export type Route =
   | 'home'
   | 'kundli'
+  | 'milan'
+  | 'panchang'
   | 'numerology'
   | 'palm'
   | 'face'

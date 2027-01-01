@@ -8,6 +8,8 @@ import { NavContext, type Route } from './src/nav';
 import { StoreProvider } from './src/state/store';
 import HomeScreen from './src/screens/HomeScreen';
 import KundliScreen from './src/screens/KundliScreen';
+import MilanScreen from './src/screens/MilanScreen';
+import PanchangScreen from './src/screens/PanchangScreen';
 import NumerologyScreen from './src/screens/NumerologyScreen';
 import PhotoScreen from './src/screens/PhotoScreen';
 import AskScreen from './src/screens/AskScreen';
@@ -48,6 +50,10 @@ function AppShell() {
     switch (route) {
       case 'kundli':
         return <KundliScreen />;
+      case 'milan':
+        return <MilanScreen />;
+      case 'panchang':
+        return <PanchangScreen />;
       case 'numerology':
         return <NumerologyScreen />;
       case 'palm':
