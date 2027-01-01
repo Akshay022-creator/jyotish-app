@@ -61,7 +61,7 @@ function sarvamProvider() {
             { role: 'user', content },
           ],
           temperature: 0.6,
-          max_tokens: 1200,
+          max_tokens: 2000,
         }),
       });
       const json = await res.json().catch(() => null);

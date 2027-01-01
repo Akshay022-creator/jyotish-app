@@ -1,6 +1,9 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
+  # Nothing to compile here: the site is static files + one function.
+  # (Without this, Netlify detects the Expo app and tries to build the phone app.)
+  command = "echo static site, no build step"
 
 [[redirects]]
   from = "/api/ai"
