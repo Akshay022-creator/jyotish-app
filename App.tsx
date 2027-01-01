@@ -106,12 +106,42 @@ function AppShell() {
   );
 }
 
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { error: Error | null }
+> {
+  state = { error: null as Error | null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={{ flex: 1, backgroundColor: colors.bg, padding: 24, paddingTop: 80 }}>
+          <Text style={{ color: colors.gold, fontSize: 20, fontWeight: '700' }}>Something went wrong</Text>
+          <Text style={{ color: colors.text, marginTop: 14, fontSize: 15 }}>
+            {String(this.state.error?.message ?? this.state.error)}
+          </Text>
+          <Text style={{ color: colors.muted, marginTop: 14, fontSize: 11 }}>
+            {String(this.state.error?.stack ?? '').slice(0, 900)}
+          </Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <StoreProvider>
-        <AppShell />
-      </StoreProvider>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider>
+        <StoreProvider>
+          <AppShell />
+        </StoreProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
