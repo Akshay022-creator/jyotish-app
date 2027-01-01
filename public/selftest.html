@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jyotish AI self-test</title>
+    <style>
+      body { font-family: system-ui, sans-serif; background: #0b1020; color: #f2f5ff; padding: 24px; }
+      pre { background: #141b33; border: 1px solid #27314f; border-radius: 12px; padding: 16px; white-space: pre-wrap; }
+      button { background: #e8b84b; border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <h1>AI server self-test</h1>
+    <p>Press the button. It sends one small request to <code>/api/ai</code> and prints what comes back.</p>
+    <button id="go">Run test</button>
+    <pre id="out">Not run yet.</pre>
+    <script>
+      document.getElementById('go').onclick = async () => {
+        const out = document.getElementById('out');
+        out.textContent = 'Sending...';
+        const t0 = Date.now();
+        try {
+          const res = await fetch('/api/ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              task: 'phrase',
+              payload: {
+                kind: 'numerology',
+                facts: 'Mulank (root number) 3, Bhagyank (destiny number) 5, personal day 2. Rule-table keywords: wisdom, communication, coordination.',
+              },
+            }),
+          });
+          const text = await res.text();
+          out.textContent =
+            'HTTP ' + res.status + ' in ' + (Date.now() - t0) + ' ms\n\n' + text;
+        } catch (e) {
+          out.textContent = 'Request failed: ' + e.message;
+        }
+      };
+    </script>
+  </body>
+</html>
