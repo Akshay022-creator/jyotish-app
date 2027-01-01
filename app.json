@@ -31,13 +31,6 @@
           "photosPermission": "Jyotish uses your photo to read your palm or face. Photos are sent to the AI for analysis and are not stored.",
           "cameraPermission": "Jyotish uses the camera to photograph your palm or face for a reading."
         }
-      ],
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
-        }
       ]
     ]
   }
