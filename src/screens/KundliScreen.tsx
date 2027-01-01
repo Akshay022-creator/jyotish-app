@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Share, Text, View } from 'react-native';
 
 import { askAI } from '../api/ai';
 import { AdBanner } from '../ads';
 import { BirthForm } from '../components/BirthForm';
 import { KundliChart, SHORT } from '../components/KundliChart';
 import { Btn, Card, H1, H2, P, Pill, Screen, Spinner } from '../components/ui';
-import { computeKundli, currentAntardashas, kundliSummary, type Kundli } from '../core/astro';
+import { bhavaTable, computeKundli, currentAntardashas, currentPratyantars, kundliSummary, type Kundli } from '../core/astro';
+import { findDoshas } from '../core/doshas';
+import { REMEDIES, REMEDY_NOTE } from '../core/remedies';
 import { dignityOf, signLord } from '../core/dignity';
 import { HOUSE_MEANING, HOUSE_NOTE } from '../core/houses';
 import { findYogas } from '../core/yogas';
@@ -54,6 +56,9 @@ export default function KundliScreen() {
   const kundli = useMemo(() => (profile ? kundliFromProfile(profile) : null), [profile]);
   const yogas = useMemo(() => (kundli ? findYogas(kundli) : []), [kundli]);
   const antardasha = useMemo(() => (kundli ? currentAntardashas(kundli) : null), [kundli]);
+  const pratyantar = useMemo(() => (kundli ? currentPratyantars(kundli) : null), [kundli]);
+  const doshas = useMemo(() => (kundli ? findDoshas(kundli) : []), [kundli]);
+  const bhavas = useMemo(() => (kundli ? bhavaTable(kundli) : []), [kundli]);
   const transits = useMemo(() => (kundli ? transitsAt(new Date(), kundli.moonSign, kundli.ascSign) : []), [kundli]);
   const saturn = transits.find((t) => t.key === 'saturn');
   const ss = kundli && saturn ? sadeSati(kundli.moonSign, saturn.sign) : null;
@@ -79,6 +84,24 @@ export default function KundliScreen() {
     setLoading(false);
     if (res.ok) setAiText(res.text);
     else setAiError(res.error);
+  }
+
+  async function shareChart() {
+    if (!profile || !kundli) return;
+    const lines = [
+      `${profile.name} — ${profile.dob} ${profile.time}, ${profile.city}`,
+      `Lagna: ${kundli.ascSignName} | Rashi: ${kundli.moonSignName} | Nakshatra: ${kundli.nakshatra} pada ${kundli.pada}`,
+      `Sun sign: ${kundli.sunSignName} | Dasha: ${kundli.currentDasha}`,
+      ...kundli.grahas.map((g) => `${g.sanskrit}: ${g.signName} ${g.degInSign.toFixed(1)}°, house ${g.house}`),
+      yogas.length ? 'Yogas: ' + yogas.map((y) => y.name).join(', ') : '',
+      '',
+      'Computed by Jyotish (Lahiri ayanamsa).',
+    ].filter(Boolean);
+    try {
+      await Share.share({ message: lines.join('\n') });
+    } catch {
+      // the share sheet was dismissed
+    }
   }
 
   return (
@@ -196,6 +219,27 @@ export default function KundliScreen() {
                 {m.current ? '  (now)' : ''}
               </Text>
             ))}
+            {pratyantar && (
+              <View style={{ marginTop: 12 }}>
+                <Text style={{ color: colors.gold, fontWeight: '700' }}>
+                  Pratyantar inside {pratyantar.antar}
+                </Text>
+                {pratyantar.items.map((a) => (
+                  <Text
+                    key={a.lord}
+                    style={{
+                      color: a.current ? colors.gold : colors.muted,
+                      fontWeight: a.current ? '700' : '400',
+                      paddingVertical: 1,
+                      fontSize: 12,
+                    }}
+                  >
+                    {a.lord}: {a.from} → {a.to}
+                    {a.current ? '  (now)' : ''}
+                  </Text>
+                ))}
+              </View>
+            )}
             {antardasha && (
               <View style={{ marginTop: 12 }}>
                 <Text style={{ color: colors.gold, fontWeight: '700' }}>
@@ -245,6 +289,50 @@ export default function KundliScreen() {
               </View>
             ))}
             <Text style={{ color: colors.muted, fontSize: 11 }}>{HOUSE_NOTE}</Text>
+          </Card>
+
+          <Card>
+            <H2>Doshas</H2>
+            {doshas.map((d) => (
+              <View key={d.name} style={{ marginBottom: 8 }}>
+                <Text style={{ color: d.present ? colors.gold : colors.muted, fontWeight: '700' }}>
+                  {d.name}: {d.present ? 'present' : 'not present'}
+                </Text>
+                <Text style={{ color: colors.text, fontSize: 12 }}>{d.text}</Text>
+              </View>
+            ))}
+          </Card>
+
+          <Card>
+            <H2>Bhava — houses and their signs</H2>
+            {bhavas.map((b) => (
+              <View key={b.house} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 }}>
+                <Text style={{ color: colors.text }}>
+                  {b.house}. {b.signName}
+                </Text>
+                <Text style={{ color: colors.muted }}>{b.planets.join(', ') || '—'}</Text>
+              </View>
+            ))}
+          </Card>
+
+          <Card>
+            <H2>Classical remedies</H2>
+            {REMEDIES.map((r) => (
+              <View key={r.planet} style={{ marginBottom: 10 }}>
+                <Text style={{ color: colors.gold, fontWeight: '700' }}>{r.planet}</Text>
+                <Text style={{ color: colors.text, fontSize: 12 }}>Day: {r.day}</Text>
+                <Text style={{ color: colors.text, fontSize: 12 }}>Japa: {r.japa}</Text>
+                <Text style={{ color: colors.text, fontSize: 12 }}>Dana: {r.dana}</Text>
+                <Text style={{ color: colors.text, fontSize: 12 }}>Vrata: {r.vrata}</Text>
+                <Text style={{ color: colors.muted, fontSize: 12 }}>{r.gem}</Text>
+              </View>
+            ))}
+            <Text style={{ color: colors.muted, fontSize: 11 }}>{REMEDY_NOTE}</Text>
+          </Card>
+
+          <Card>
+            <H2>Share the chart</H2>
+            <Btn label="Share as text" onPress={shareChart} />
           </Card>
 
           <Card>

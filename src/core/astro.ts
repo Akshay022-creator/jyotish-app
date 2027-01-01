@@ -452,3 +452,62 @@ export function currentAntardashas(k: Kundli): { maha: string; items: Antardasha
   }
   return { maha: mahaLord, items };
 }
+
+// ------------------------------------------------------- pratyantar dasha
+
+export type Pratyantar = { lord: string; from: string; to: string; current: boolean };
+
+/** The pratyantardashas inside the antardasha that is running now. */
+export function currentPratyantars(k: Kundli): { maha: string; antar: string; items: Pratyantar[] } | null {
+  const maha = k.mahadashas.find((m) => m.current) ?? k.mahadashas[0];
+  const mahaYears = DASHA_YEARS[maha.lord];
+  let cursor = new Date(maha.from + 'T00:00:00Z');
+  let orderIndex = DASHA_ORDER.indexOf(maha.lord);
+  const now = Date.now();
+
+  for (let i = 0; i < 9; i++) {
+    const antarLord = DASHA_ORDER[orderIndex % 9];
+    const antarYears = (mahaYears * DASHA_YEARS[antarLord]) / 120;
+    const antarEnd = addYears(cursor, antarYears);
+    if (now >= cursor.getTime() && now < antarEnd.getTime()) {
+      const items: Pratyantar[] = [];
+      let pc = cursor;
+      let pi = DASHA_ORDER.indexOf(antarLord);
+      for (let j = 0; j < 9; j++) {
+        const pl = DASHA_ORDER[pi % 9];
+        const years = (antarYears * DASHA_YEARS[pl]) / 120;
+        const end = addYears(pc, years);
+        items.push({
+          lord: pl,
+          from: pc.toISOString().slice(0, 10),
+          to: end.toISOString().slice(0, 10),
+          current: now >= pc.getTime() && now < end.getTime(),
+        });
+        pc = end;
+        pi += 1;
+      }
+      return { maha: maha.lord, antar: antarLord, items };
+    }
+    cursor = antarEnd;
+    orderIndex += 1;
+  }
+  return null;
+}
+
+// ------------------------------------------------------------ bhava table
+
+export type Bhava = { house: number; sign: number; signName: string; planets: string[] };
+
+export function bhavaTable(k: Kundli): Bhava[] {
+  const out: Bhava[] = [];
+  for (let h = 1; h <= 12; h++) {
+    const sign = (k.ascSign + h - 1) % 12;
+    out.push({
+      house: h,
+      sign,
+      signName: RASHIS[sign],
+      planets: k.grahas.filter((g) => g.house === h).map((g) => g.sanskrit),
+    });
+  }
+  return out;
+}
